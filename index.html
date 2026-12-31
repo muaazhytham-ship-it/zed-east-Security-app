@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ZED EAST | LEEDS SECURITY</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c30;
+      --card-2: #182540;
+      --line: #27385c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #061220;
+    }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ok { background: var(--ok); color: #052010; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      margin-left: 6px;
+    }
+    .task {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card topbar">
+      <div>
+        <div class="muted">ZED EAST | LEEDS SECURITY</div>
+        <h1 id="dayTitle">اليوم #1</h1>
+      </div>
+      <div>
+        <span class="badge" id="geoStatus">GPS: غير مفحوص</span>
+        <span class="badge" id="lockStatus">مفتوح</span>
+      </div>
+    </div>
+
+    <div id="alertsBox"></div>
+
+    <!-- 1. الدخول الموحد -->
+    <section class="card" id="loginScreen">
+      <h2>تسجيل الدخول الموحد</h2>
+      <p class="muted">الاعتماد والقفل اليومي حصري لـ: muaazhytham@gmail.com و Hallol.80@gmail.com</p>
+
+      <div class="row">
+        <div>
+          <label>البريد الإلكتروني</label>
+          <input id="emailInput" type="email" placeholder="name@gmail.com" autocomplete="email" />
+        </div>
+        <div>
+          <label>الاسم / الوظيفة</label>
+          <input id="nameInput" type="text" placeholder="مثال: أحمد علي — فرد أمن" />
+        </div>
+        <div>
+          <label>الدور / الرتبة</label>
+          <select id="roleInput">
+            <option value="guard">فرد أمن (25 صباحي / 25 ليلي)</option>
+            <option value="sup_1">مشرف صباحي #1 (معزول)</option>
+            <option value="sup_2">مشرف صباحي #2 (معزول)</option>
+            <option value="gen_sup">مشرف عام (صباحي / ليلي)</option>
+            <option value="gate3">أمن بوابة Gate 3</option>
+            <option value="gate_const">أمن بوابة الإنشاءات</option>
+            <option value="manager">مدير الموقع</option>
+            <option value="admin">إدارة عليا (اعتماد وقفل يومي)</option>
+          </select>
+        </div>
+        <div id="adminPassRow" class="hidden">
+          <label>كلمة مرور الإدارة العليا</label>
+          <input id="adminPassInput" type="password" placeholder="أدخل كلمة المرور" />
+        </div>
+        <div>
+          <label>القطاع / الوحدات</label>
+          <input id="sectorInput" type="text" placeholder="مثال: من وحدة 1 إلى وحدة 25" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="secondary" type="button" onclick="checkGeofence()">فحص موقع السايت (GPS)</button>
+        <label class="muted"><input type="checkbox" id="adminBypassGeo" style="width:auto;margin-left:6px" /> تجاوز الجيوفينس للمعاينة (إدارة فقط)</label>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+
+      <h3>الخطوة 1: تثبيت الحضور بالصورة (سيلفي إجباري)</h3>
+      <div class="row">
+        <input id="selfieInput" type="file" accept="image/*" capture="user" />
+        <button type="button" onclick="loginAndAttend()">تثبيت الحضور والدخول</button>
+      </div>
+    </section>
+
+    <!-- 2. شاشة المهام -->
+    <section class="card hidden" id="appScreen">
+      <div class="topbar" style="margin-bottom:12px">
+        <div>
+          <strong id="userBadge"></strong>
+          <div class="muted" id="sectorBadge"></div>
+        </div>
+        <button class="secondary" style="width:auto" type="button" onclick="logout()">خروج</button>
+      </div>
+
+      <div id="tasksList"></div>
+
+      <!-- لوحة الإدارة -->
+      <div id="adminPanel" class="hidden" style="margin-top:16px">
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+        <h3>لوحة الإدارة — القفل اليومي وبدء يوم جديد</h3>
+        <div class="row">
+          <button class="ok" type="button" onclick="approveAll()">اعتماد جميع المهام المنفذة</button>
+          <button class="danger" type="button" onclick="closeAndResetDay()">قفل وحفظ اليوم + بدء يوم جديد</button>
+          <button class="secondary" type="button" onclick="exportArchive()">تصدير الأرشيف (JSON)</button>
+        </div>
+        <div id="archiveBox" class="muted" style="margin-top:10px"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SITE_LAT = 29.9799280;
+    const SITE_LNG = 31.5724899;
+    const MAX_METERS = 450;
+    const ADMINS = ["muaazhytham@gmail.com", "hallol.80@gmail.com"];
+    const ADMIN_PASS = "17376407ZoZ";
+
+    const DEFAULT_TASKS = {
+      guard: [
+        { id: "g1", title: "تشييك كامل الفيل/العهدة (07:30 - 08:00 ص)", done: false, note: "", imgHash: "" }
+      ],
+      sup_1: [
+        { id: "s1_p1", title: "المرور الأول لمشرف #1 (07:30 ص - حد أقصى 30 دقيقة)", done: false, note: "", imgHash: "" },
+        { id: "s1_t1", title: "تيكت بيان عاجل / خروج فرد وتغطيته (مشرف #1)", done: false, note: "", imgHash: "" }
+      ],
+      sup_2: [
+        { id: "s2_p1", title: "المرور الأول لمشرف #2 (07:30 ص - حد أقصى 30 دقيقة)", done: false, note: "", imgHash: "" },
+        { id: "s2_t1", title: "تيكت بيان عاجل / خروج فرد وتغطيته (مشرف #2)", done: false, note: "", imgHash: "" }
+      ],
+      gen_sup: [
+        { id: "gs1", title: "المرور العام بعد المشرفين (08:30 - 09:00 ص)", done: false, note: "", imgHash: "" }
+      ],
+      gate3: [
+        { id: "g3_1", title: "عهدة 18 مفتاح و3 دفاتر + FM/HK (حتى 09:00 ص)", done: false, note: "", imgHash: "" },
+        { id: "g3_2", title: "SWF (حتى 12:00 م) + إخلاء 05:15 م + البيان الختامي", done: false, note: "", imgHash: "" }
+      ],
+      gate_const: [
+        { id: "gc1", title: "تمام الدفتر + فتح 09:00 ص + إخلاء 05:14 م + تصوير الغلق", done: false, note: "", imgHash: "" }
+      ],
+      manager: [
+        { id: "m1", title: "متابعة الأفراد والمشرفين والمشرفين العامين", done: false, note: "", imgHash: "" }
+      ],
+      admin: [
+        { id: "a1", title: "مراجعة وتصديق مهام الورديات والتنبيهات", done: false, note: "", imgHash: "" }
+      ]
+    };
+
+    function cloneDefaultTasks() {
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    let state = JSON.parse(localStorage.getItem("zed_state_v1") || "null") || {
+      dayNumber: 1,
+      dayClosed: false,
+      geoOk: false,
+      usedHashes: [],
+      alerts: [],
+      archive: [],
+      tasks: cloneDefaultTasks(),
+      session: null
+    };
+
+    function saveState() {
+      localStorage.setItem("zed_state_v1", JSON.stringify(state));
+      renderHeader();
+    }
+
+    function addAlert(msg) {
+      state.alerts.unshift({ time: new Date().toLocaleTimeString("ar-EG"), msg });
+      saveState();
+      renderAlerts();
+    }
+
+    function renderAlerts() {
+      const box = document.getElementById("alertsBox");
+      box.innerHTML = state.alerts.slice(0, 5).map(a =>
+        `<div class="alert"><strong>تنبيه (${a.time}):</strong> ${a.msg}</div>`
+      ).join("");
+    }
+
+    function renderHeader() {
+      document.getElementById("dayTitle").textContent = `اليوم #${state.dayNumber}`;
+      document.getElementById("lockStatus").textContent = state.dayClosed ? "مقفول" : "مفتوح";
+      document.getElementById("geoStatus").textContent = state.geoOk ? "GPS: داخل النطاق" : "GPS: غير مفحوص";
+    }
+
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function checkGeofence() {
+      if (!navigator.geolocation) return alert("المتصفح لا يدعم GPS");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const d = distanceMeters(pos.coords.latitude, pos.coords.longitude, SITE_LAT, SITE_LNG);
+          state.geoOk = d <= MAX_METERS;
+          saveState();
+          alert(state.geoOk ? `داخل النطاق (${Math.round(d)}م)` : `خارج النطاق (${Math.round(d)}م)`);
+        },
+        () => alert("تعذر الوصول للموقع. فعّل GPS واسمح بالصلاحية.")
+      );
+    }
+
+    async function fileHash(file) {
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    document.getElementById("roleInput").addEventListener("change", e => {
+      document.getElementById("adminPassRow").classList.toggle("hidden", e.target.value !== "admin");
+    });
+
+    async function loginAndAttend() {
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      const name = document.getElementById("nameInput").value.trim();
+      const role = document.getElementById("roleInput").value;
+      const sector = document.getElementById("sectorInput").value.trim();
+      const selfieFile = document.getElementById("selfieInput").files[0];
+
+      if (!email || !name) return alert("اكتب البريد الإلكتروني والاسم/الوظيفة.");
+      if (state.dayClosed && !ADMINS.includes(email)) return alert("اليوم مقفول حالياً. انتظر بدء يوم جديد من الإدارة.");
+
+      if (role === "admin") {
+        const pass = document.getElementById("adminPassInput").value.trim();
+        if (!ADMINS.includes(email) || pass !== ADMIN_PASS) {
+          return alert("بيانات الإدارة العليا غير صحيحة.");
+        }
+      }
+
+      const bypass = document.getElementById("adminBypassGeo").checked && ADMINS.includes(email);
+      if (!state.geoOk && !bypass) return alert("يجب فحص GPS والتأكد من الوجود داخل نطاق ZED East أولاً.");
+      if (!selfieFile) return alert("تثبيت الحضور بالسيلفي إجباري قبل الدخول.");
+
+      const h = await fileHash(selfieFile);
+      if (state.usedHashes.includes(h)) {
+        addAlert(`محاولة تكرار صورة سيلفي بواسطة ${email}`);
+      } else {
+        state.usedHashes.push(h);
+      }
+
+      state.session = { email, name, role, sector, attendedAt: new Date().toLocaleTimeString("ar-EG") };
+      saveState();
+      showApp();
+    }
+
+    function showApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      const s = state.session;
+      document.getElementById("userBadge").textContent = `${s.name} (${s.role})`;
+      document.getElementById("sectorBadge").textContent = `القطاع: ${s.sector || "غير محدد"} — حضور: ${s.attendedAt}`;
+
+      const isAdmin = s.role === "admin" && ADMINS.includes(s.email);
+      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
+
+      renderTasks(isAdmin);
+      renderArchive();
+    }
+
+    function renderTasks(isAdmin) {
+      const container = document.getElementById("tasksList");
+      const role = state.session.role;
+
+      const entries = isAdmin
+        ? Object.entries(state.tasks)
+        : [[role, state.tasks[role] || []]];
+
+      container.innerHTML = entries.map(([r, list]) => `
+        <h3>مهام: ${r}</h3>
+        ${list.map(t => `
+          <div class="task">
+            <div><strong>${t.title}</strong> <span class="badge">${t.done ? "منفذة" : "قيد التنفيذ"}</span></div>
+            <div class="muted" style="margin:6px 0">${t.note || "بدون ملاحظة"}</div>
+            ${(!state.dayClosed && (isAdmin || r === role)) ? `
+              <input type="text" placeholder="موقف التنفيذ / الإجراء" id="note_${r}_${t.id}" value="${t.note || ""}" style="margin-bottom:8px" />
+              <input type="file" accept="image/*" capture="environment" id="img_${r}_${t.id}" style="margin-bottom:8px" />
+              <button type="button" onclick="completeTask('${r}','${t.id}')">إثبات وإغلاق المهمة</button>
+            ` : `<div class="muted">عرض فقط (عزل صلاحيات)</div>`}
+          </div>
+        `).join("")}
+      `).join("");
+    }
+
+    async function completeTask(role, id) {
+      if (state.session.role !== "admin" && state.session.role !== role) {
+        return alert("غير مسموح بإغلاق مهام مستخدم آخر.");
+      }
+      const note = document.getElementById(`note_${role}_${id}`).value.trim();
+      const file = document.getElementById(`img_${role}_${id}`).files[0];
+      if (!file) return alert("ارفع صورة إثبات أولاً.");
+
+      const h = await fileHash(file);
+      if (state.usedHashes.includes(h)) {
+        addAlert(`محاولة تكرار صورة مهمة (${id}) بواسطة ${state.session.email}`);
+        return alert("تم رصد صورة مكررة وإرسال تنبيه للإدارة.");
+      }
+      state.usedHashes.push(h);
+
+      const task = state.tasks[role].find(x => x.id === id);
+      task.note = note;
+      task.done = true;
+      saveState();
+      showApp();
+    }
+
+    function approveAll() {
+      Object.values(state.tasks).flat().forEach(t => { if (t.done) t.approved = true; });
+      saveState();
+      alert("تم اعتماد المهام المنفذة.");
+    }
+
+    function closeAndResetDay() {
+      if (!confirm("تأكيد قفل وحفظ اليوم وبدء يوم جديد؟")) return;
+      state.archive.unshift({
+        day: state.dayNumber,
+        closedAt: new Date().toLocaleString("ar-EG"),
+        alertsCount: state.alerts.length,
+        tasks: state.tasks
+      });
+      state.dayNumber += 1;
+      state.dayClosed = false;
+      state.usedHashes = [];
+      state.alerts = [];
+      state.tasks = cloneDefaultTasks();
+      state.session = null;
+      saveState();
+      logout();
+    }
+
+    function exportArchive() {
+      const blob = new Blob([JSON.stringify(state.archive, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `zed-east-archive-day-${state.dayNumber}.json`;
+      a.click();
+    }
+
+    function renderArchive() {
+      document.getElementById("archiveBox").textContent = `الأرشيف المحفوظ: ${state.archive.length} يوم`;
+    }
+
+    function logout() {
+      state.session = null;
+      saveState();
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    }
+    renderHeader();
+    renderAlerts();
+    if (state.session) showApp();
+  </script>
+</body>
+</html>
